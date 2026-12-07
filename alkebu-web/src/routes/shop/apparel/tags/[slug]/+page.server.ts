@@ -46,7 +46,6 @@ export const load: PageServerLoad = async ({ params, url, setHeaders }) => {
     const breadcrumbs = [
       { name: 'Home', url: `${PUBLIC_SITE_URL}/` },
       { name: 'Fashion & Jewelry', url: `${PUBLIC_SITE_URL}/shop/apparel` },
-      { name: 'Tags', url: `${PUBLIC_SITE_URL}/shop/apparel/tags` },
       { name: tag.name, url: `${PUBLIC_SITE_URL}/shop/apparel/tags/${encodeURIComponent(tagName)}` }
     ];
 

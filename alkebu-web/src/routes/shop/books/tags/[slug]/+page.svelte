@@ -36,7 +36,7 @@
         <ul class="flex items-center gap-2 text-sm text-white/80">
             <li><a href="/shop/">Shop</a></li>
             <li><a href="/shop/books/" class="shop_style">Books</a></li>
-            <li><span>Tags</span></li>
+            <li><span aria-current="page">{tag?.name}</span></li>
         </ul>
     </div>
 </section>

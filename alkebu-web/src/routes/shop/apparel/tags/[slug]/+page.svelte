@@ -64,7 +64,6 @@
                         <li class="breadcrumb-item"><a href="/">Home</a></li>
                         <li class="breadcrumb-item"><a href="/shop">Shop</a></li>
                         <li class="breadcrumb-item"><a href="/shop/apparel">Apparel</a></li>
-                        <li class="breadcrumb-item"><a href="/shop/apparel/tags">Tags</a></li>
                         <li class="breadcrumb-item active" aria-current="page">{tag?.name}</li>
                     </ol>
                 </nav>
