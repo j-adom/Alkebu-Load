@@ -240,6 +240,10 @@ test('every Davidson County address is taxed at 9.75%, whatever the city line sa
     { city: 'Joelton', zip: '37080' },
     { city: 'Whites Creek', zip: '37189' },
     { city: 'Goodlettsville', zip: '37072' },
+    // PO-box ZIPs.
+    { city: '', zip: '37011' },
+    { city: '', zip: '37070' },
+    { city: '', zip: '37116' },
     // City line is free text: the ZIP decides.
     { city: 'East Nashville', zip: '37206' },
     { city: 'nashvile', zip: '37211-1234' },
@@ -264,6 +268,8 @@ test('Tennessee addresses outside Davidson County keep their existing rates', ()
   // Mainly in neighbouring counties: not treated as Davidson.
   assert.strictEqual(taxOn({ city: 'Brentwood', zip: '37027' }).amount, 925);
   assert.strictEqual(taxOn({ city: 'Mount Juliet', zip: '37122' }).amount, 925);
+  assert.strictEqual(taxOn({ city: 'Pegram', zip: '37143' }).amount, 925);
+  assert.strictEqual(taxOn({ city: 'Ashland City', zip: '37015' }).amount, 925);
 });
 
 test('getTennesseeLocalTaxRate and calculateTaxFromSubtotal agree with calculateTax', () => {

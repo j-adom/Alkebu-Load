@@ -82,13 +82,17 @@ const DEFAULT_LOCAL_TAX_RATE = 0.0225; // 2.25% default local rate
 // primary signal because the city line is free text; the city names are a fallback for
 // addresses with a missing or unrecognised ZIP.
 //
-// ZIPs do not follow county lines exactly. Included: ZIPs wholly or mainly in Davidson
-// County, plus 37072 (Goodlettsville, shared with Sumner County). Not included: ZIPs
-// that are mainly in a neighbouring county with a small Davidson portion (37027
-// Brentwood, 37086 La Vergne, 37122 Mt. Juliet, 37135 Nolensville).
+// ZIPs do not follow county lines exactly. Checked 2026-12-07 against the Census 2020
+// ZCTA-to-county relationship file (land-area share per county). Included: ZIPs with
+// most of their land in Davidson County; the split ones are 37072 (51%, rest Sumner and
+// Robertson), 37080 (59%, rest Cheatham) and 37138 (70%, rest Wilson). Not included:
+// ZIPs mainly in a neighbouring county (37027 Brentwood 14% Davidson, 37143 Pegram 19%,
+// 37135 Nolensville 8%, 37015 Ashland City 6%, 37086 La Vergne 5%, 37122 Mt. Juliet 1%,
+// 37064 Franklin 1%). PO-box ZIPs (37011, 37070, 37116) are not in the Census file and
+// follow their post office's county.
 const DAVIDSON_COUNTY_ZIPS = new Set([
   '37011', '37013',          // Antioch
-  '37072',                   // Goodlettsville
+  '37070', '37072',          // Goodlettsville
   '37076',                   // Hermitage
   '37080',                   // Joelton
   '37115', '37116',          // Madison
