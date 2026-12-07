@@ -774,7 +774,7 @@ async function handlePaymentSucceeded(payload: Payload, paymentIntent: any): Pro
     }
 
     if (!Object.keys(data).length) {
-      console.log(
+      console.info(
         `payment_intent.succeeded for ${paymentIntent.id}: order ${order.id} already ${currentStatus}/${currentPaymentStatus}; nothing to update`,
       );
       return;
@@ -811,7 +811,7 @@ async function handlePaymentFailed(payload: Payload, paymentIntent: any): Promis
     const fulfillmentNotStarted = !currentStatus || INITIAL_ORDER_STATUSES.has(currentStatus);
 
     if (!paymentUnresolved || !fulfillmentNotStarted) {
-      console.log(
+      console.info(
         `payment_intent.payment_failed for ${paymentIntent.id}: order ${order.id} is ${currentStatus}/${currentPaymentStatus}; ignoring stale failure`,
       );
       return;
