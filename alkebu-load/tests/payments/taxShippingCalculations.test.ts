@@ -3,6 +3,8 @@ import test from 'node:test';
 
 import {
   calculateTax,
+  calculateTaxFromSubtotal,
+  getTennesseeLocalTaxRate,
   calculateOrderTotals,
   calculateTotalWeight,
   calculateItemsShippingCost,
@@ -215,8 +217,60 @@ test('tennessee addresses tax book-only orders', () => {
     country: 'US',
   });
 
-  assert.strictEqual(tax.amount, 285);
+  // $30.00 at 9.75% (7% state + 2.75% Davidson County) = $2.925, rounded to 293 cents.
+  assert.strictEqual(tax.amount, 293);
+  assert.strictEqual(tax.rate, 0.0975);
   assert.strictEqual(tax.exempt, false);
+});
+
+const taxOn = (address: Record<string, string>) =>
+  calculateTax([{ product: {}, productType: 'books', quantity: 1, unitPrice: 10000 }] as any, {
+    state: 'TN',
+    country: 'US',
+    ...address,
+  });
+
+test('every Davidson County address is taxed at 9.75%, whatever the city line says', () => {
+  const addresses = [
+    { city: 'Nashville', zip: '37208' },
+    { city: 'Antioch', zip: '37013' },
+    { city: 'Madison', zip: '37115' },
+    { city: 'Hermitage', zip: '37076' },
+    { city: 'Old Hickory', zip: '37138' },
+    { city: 'Joelton', zip: '37080' },
+    { city: 'Whites Creek', zip: '37189' },
+    { city: 'Goodlettsville', zip: '37072' },
+    // City line is free text: the ZIP decides.
+    { city: 'East Nashville', zip: '37206' },
+    { city: 'nashvile', zip: '37211-1234' },
+    { city: '', zip: '37013' },
+    // ZIP missing or unusable: fall back to the city name.
+    { city: '  ANTIOCH ', zip: '' },
+    { city: 'Old  Hickory', zip: '' },
+  ];
+
+  for (const address of addresses) {
+    const tax = taxOn(address);
+    assert.strictEqual(tax.amount, 975, JSON.stringify(address));
+    assert.strictEqual(tax.breakdown?.localTax, 275, JSON.stringify(address));
+    assert.strictEqual(tax.breakdown?.stateTax, 700, JSON.stringify(address));
+  }
+});
+
+test('Tennessee addresses outside Davidson County keep their existing rates', () => {
+  assert.strictEqual(taxOn({ city: 'Murfreesboro', zip: '37130' }).amount, 925);
+  assert.strictEqual(taxOn({ city: 'Memphis', zip: '38103' }).amount, 975);
+  assert.strictEqual(taxOn({ city: 'Knoxville', zip: '37902' }).amount, 925);
+  // Mainly in neighbouring counties: not treated as Davidson.
+  assert.strictEqual(taxOn({ city: 'Brentwood', zip: '37027' }).amount, 925);
+  assert.strictEqual(taxOn({ city: 'Mount Juliet', zip: '37122' }).amount, 925);
+});
+
+test('getTennesseeLocalTaxRate and calculateTaxFromSubtotal agree with calculateTax', () => {
+  assert.strictEqual(getTennesseeLocalTaxRate({ city: 'Antioch', zip: '37013' }), 0.0275);
+  assert.strictEqual(getTennesseeLocalTaxRate({ city: 'Franklin', zip: '37064' }), 0.0225);
+  const fromSubtotal = calculateTaxFromSubtotal(10000, { city: 'Madison', state: 'TN', zip: '37115', country: 'US' });
+  assert.strictEqual(fromSubtotal.amount, 975);
 });
 
 test('out-of-state addresses do not collect tax', () => {

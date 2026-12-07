@@ -65,7 +65,7 @@ Square POS  ──webhooks──>  Payload CMS  ──Local API──>  Carts / 
 ### Payment & Checkout
 - **Adapter pattern**: Pluggable Stripe + Square adapters with shared webhook handling. Stripe is the verified launch path; Square hosted checkout still needs sandbox/production verification.
 - **Quote-locked checkout**: `POST /api/checkout/preview` calculates and persists tax + shipping. Stripe session creation reuses the persisted quote rather than recalculating, so the price the customer saw is the price they pay.
-- **Tennessee tax**: Destination-based — TN shipments are taxed (default rate via `TENNESSEE_STATE_TAX_RATE`), out-of-state shipments are not.
+- **Tennessee tax**: Destination-based — TN shipments are taxed, out-of-state shipments are not. Rates are constants in `taxShippingCalculations.ts` (7% state + local; Davidson County is 2.75% local, 9.75% combined, matched by ZIP). The `TENNESSEE_STATE_TAX_RATE` env var is not read.
 - **Shipping**: Shippo for live rates (USPS, UPS, FedEx). Book-only carts default to USPS Media Mail. Free shipping above `FREE_SHIPPING_THRESHOLD` (cents). Falls back to internal rates if Shippo is unavailable.
 
 ### Collections (alkebu-load)
