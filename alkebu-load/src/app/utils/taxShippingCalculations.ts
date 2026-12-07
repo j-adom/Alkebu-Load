@@ -59,11 +59,15 @@ export interface CartItemForTax {
   sku?: string;
 }
 
-// Tennessee tax rates
+// Tennessee tax rates. These constants are the source of truth: the
+// TENNESSEE_STATE_TAX_RATE env var named in older docs is not read.
 const TENNESSEE_STATE_TAX_RATE = 0.07; // 7% state tax
+
+// Davidson County (Metro Nashville): 2.25% local option + 0.5% transit surcharge,
+// 9.75% combined. Confirmed by the owner 2026-11-17.
+const DAVIDSON_COUNTY_LOCAL_TAX_RATE = 0.0275;
+
 const TENNESSEE_LOCAL_TAX_RATES: Record<string, number> = {
-  'nashville': 0.025,      // 2.5%
-  'davidson': 0.025,       // Davidson County
   'memphis': 0.0275,       // 2.75%
   'shelby': 0.0275,        // Shelby County
   'knoxville': 0.0225,     // 2.25%
@@ -72,6 +76,50 @@ const TENNESSEE_LOCAL_TAX_RATES: Record<string, number> = {
   'hamilton': 0.0275,      // Hamilton County
 };
 const DEFAULT_LOCAL_TAX_RATE = 0.0225; // 2.25% default local rate
+
+// The county rate applies to every Davidson County address, not only ones whose city
+// line says "Nashville" (Antioch, Madison, Hermitage... are all Metro). The ZIP is the
+// primary signal because the city line is free text; the city names are a fallback for
+// addresses with a missing or unrecognised ZIP.
+//
+// ZIPs do not follow county lines exactly. Checked 2026-12-07 against the Census 2020
+// ZCTA-to-county relationship file (land-area share per county). Included: ZIPs with
+// most of their land in Davidson County; the split ones are 37072 (51%, rest Sumner and
+// Robertson), 37080 (59%, rest Cheatham) and 37138 (70%, rest Wilson). Not included:
+// ZIPs mainly in a neighbouring county (37027 Brentwood 14% Davidson, 37143 Pegram 19%,
+// 37135 Nolensville 8%, 37015 Ashland City 6%, 37086 La Vergne 5%, 37122 Mt. Juliet 1%,
+// 37064 Franklin 1%). PO-box ZIPs (37011, 37070, 37116) are not in the Census file and
+// follow their post office's county.
+const DAVIDSON_COUNTY_ZIPS = new Set([
+  '37011', '37013',          // Antioch
+  '37070', '37072',          // Goodlettsville
+  '37076',                   // Hermitage
+  '37080',                   // Joelton
+  '37115', '37116',          // Madison
+  '37138',                   // Old Hickory
+  '37189',                   // Whites Creek
+]);
+const isDavidsonCountyZip = (zip5: string): boolean => {
+  if (DAVIDSON_COUNTY_ZIPS.has(zip5)) return true;
+  const n = Number(zip5);
+  return n >= 37201 && n <= 37250; // Nashville
+};
+
+const DAVIDSON_COUNTY_CITIES = new Set([
+  'nashville', 'davidson', 'antioch', 'bellevue', 'donelson', 'goodlettsville',
+  'hermitage', 'joelton', 'madison', 'old hickory', 'whites creek',
+]);
+
+/** Local option rate for a Tennessee ship-to address. */
+export function getTennesseeLocalTaxRate(shippingAddress: ShippingAddress): number {
+  const zip5 = (shippingAddress.zip || '').trim().replace(/\D/g, '').slice(0, 5);
+  const city = (shippingAddress.city || '').toLowerCase().trim().replace(/\s+/g, ' ');
+
+  if (zip5.length === 5 && isDavidsonCountyZip(zip5)) return DAVIDSON_COUNTY_LOCAL_TAX_RATE;
+  if (DAVIDSON_COUNTY_CITIES.has(city)) return DAVIDSON_COUNTY_LOCAL_TAX_RATE;
+
+  return TENNESSEE_LOCAL_TAX_RATES[city] || DEFAULT_LOCAL_TAX_RATE;
+}
 
 // Tennessee ZIP code ranges (370xx - 385xx)
 const isTennesseeZip = (zip?: string | null): boolean => {
@@ -141,9 +189,7 @@ export function calculateTax(
     }
   }
 
-  // Get local tax rate based on city
-  const city = shippingAddress.city?.toLowerCase().trim() || '';
-  const localTaxRate = TENNESSEE_LOCAL_TAX_RATES[city] || DEFAULT_LOCAL_TAX_RATE;
+  const localTaxRate = getTennesseeLocalTaxRate(shippingAddress);
   const totalTaxRate = TENNESSEE_STATE_TAX_RATE + localTaxRate;
 
   const taxAmount = Math.round(taxableAmount * totalTaxRate);
@@ -189,8 +235,7 @@ export function calculateTaxFromSubtotal(
     return { rate: 0, amount: 0, exempt: false };
   }
 
-  const city = shippingAddress.city?.toLowerCase().trim() || '';
-  const localTaxRate = TENNESSEE_LOCAL_TAX_RATES[city] || DEFAULT_LOCAL_TAX_RATE;
+  const localTaxRate = getTennesseeLocalTaxRate(shippingAddress);
   const totalTaxRate = TENNESSEE_STATE_TAX_RATE + localTaxRate;
 
   return {

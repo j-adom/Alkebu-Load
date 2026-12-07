@@ -77,7 +77,7 @@ This single Payload instance handles:
 6. **Fulfill** → staff use `/admin/order-dashboard` (tablet-friendly tabs: Needs Attention / Shipped / All Orders)
 
 ### Tax & Shipping
-- **TN destination tax**: rate from `TENNESSEE_STATE_TAX_RATE`. TN ship-to is taxed; out-of-state is not.
+- **TN destination tax**: TN ship-to is taxed; out-of-state is not. Rates are constants in `taxShippingCalculations.ts`: 7% state plus a local rate. Davidson County is 2.75% local (9.75% combined, owner-confirmed 2026-11-17) and is matched by ZIP with a city-name fallback, so Antioch, Madison, Hermitage etc. get the same rate as Nashville.
 - **Shipping**: Shippo for live carrier rates (USPS, UPS, FedEx). Book-only carts default to USPS Media Mail. Orders ≥ `FREE_SHIPPING_THRESHOLD` (cents) ship free. Falls back to internal flat rates when Shippo is unavailable.
 - **Quote locking**: shipping quotes carry expiry + fingerprint; stale quotes are suppressed in cart summaries and refreshed before payment.
 
@@ -181,7 +181,7 @@ This single Payload instance handles:
 - R2/S3 access key + secret + bucket + endpoint URL
 
 ### Tax / Shipping
-- `TENNESSEE_STATE_TAX_RATE` (decimal, e.g. `0.07`)
+- `TENNESSEE_STATE_TAX_RATE` — listed in `.env.example` but **not read by the code**; tax rates are constants in `taxShippingCalculations.ts`
 - `FREE_SHIPPING_THRESHOLD` (cents, e.g. `7500` = $75)
 - Shippo API token (when live carrier rates are needed)
 
