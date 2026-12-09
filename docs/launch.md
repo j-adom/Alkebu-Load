@@ -1,11 +1,40 @@
 # Launch and Operations Board
 
-**Updated:** July 3, 2026  
+**Updated:** December 8, 2026  
 **Storefront:** https://alkebulanimages.com  
 **Payload/Admin:** https://payload.alkebulanimages.com  
 **Health:** https://payload.alkebulanimages.com/api/health
 
 Online ordering is live. The current work is production confidence: catalog quality, staff workflow verification, webhook confidence, and speed/security polish.
+
+## December 8, 2026 — Status check
+
+Merged and deployed since the November round (PRs #17–#28):
+
+- [x] **Davidson County tax is 9.75%, matched by ZIP** (#27, Dec 7) — was 9.5% for "Nashville"
+  and 9.25% for Antioch, Madison, Hermitage and other Metro city lines. ZIP list checked
+  against the Census 2020 ZCTA-to-county file. **Not yet confirmed on a live checkout:** a
+  $100.00 taxable order to a Nashville address should preview $9.75 tax.
+- [x] **Stripe `payment_intent` events only move orders forward** (#17, Dec 7) — a resent or
+  late event no longer drags a shipped order back to Needs Attention or cancels a paid one.
+- [x] **Wellness and home-goods tag pages no longer 500** (#28, Dec 7) — verified live: unknown
+  tags 404, `/shop/books/tags` redirects to `/shop/books`. No live wellness/oils product has a
+  tag yet, so the tag match itself is untested with real data.
+- [x] **Cart locked while a Stripe payment page is open** (#26), **order hook deadlock** (#25),
+  **catalog writes restricted to back-office users** (#24), **shop collection/category/tag
+  pages** (#23), **Ingram enrichment** (#18, #22), **terms clause** (#19).
+
+Open:
+
+- Dependabot PRs, trial-merged onto main Dec 8 (`pnpm test` passes on all five):
+  - #12 `tsx` 4.23 — clean, dev-only.
+  - #14 `@sanity/image-url` — the package is not imported anywhere; remove it instead.
+  - #13 `square` 46 — tests and types pass, but no test makes a real Square call. Needs a
+    live read (e.g. `scripts/square-integration.ts`) before merging.
+  - #15 `zod` 4 — **breaks the build** (`src/plugins/mcp/index.ts` type error). Do not merge.
+  - #11 `typescript` 6 — app type check passes; adds one error in `scripts/bulk-isbn-import.ts`.
+- `pnpm check:scripts` reports 7 type errors on main (import and checkout-test scripts), so the
+  "exit 0" note under P1 below is out of date.
 
 ## July 3, 2026 — P0 Revenue & SEO Fixes (deployed and verified against production)
 
@@ -101,6 +130,8 @@ Use this file for launch readiness, smoke tests, and near-term operational prior
   - Staff cannot access admin-only refund actions unless intended.
 
 - [ ] **Verify Square inventory sync**
+  - `ENABLE_JOB_AUTORUN=true` in production (confirmed Nov 3, 2026), so queued sync jobs do run.
+    The end-to-end check below has still not been recorded.
   - Blocked on Square Developer Dashboard/log access plus a controlled test item change.
   - Local webhook signature tests pass, but production sync still needs end-to-end confirmation.
   - Change one test item in Square.
@@ -136,8 +167,17 @@ Use this file for launch readiness, smoke tests, and near-term operational prior
   - The remaining global CSS is intentional for now: current routes still use Font Awesome plus template selectors such as `.page-header`, `.product`, and `.single-sidebar`.
 - [ ] Audit all transactional emails: checkout confirmation, staff notification, shipping update, refund notification, daily digest, contact form.
   - Still requires controlled checkout/admin/contact-form coverage plus inbox verification; no local-only code check can confirm delivery.
-- [ ] Confirm SPF, DKIM, and DMARC for production sending domains.
-  - Still requires DNS/sender access, especially the active DKIM selector for the production mail provider.
+  - Dec 8: the staff "New Order" notification is confirmed arriving (order of Dec 3, via SES).
+    Customer confirmation is verified per the note above; shipping update, refund, daily digest
+    and contact form remain unchecked.
+- [x] Confirm SPF, DKIM, and DMARC for production sending domains.
+  - Dec 8: headers of a production order email show `dkim=pass` for `alkebulanimages.com` (SES
+    selector), `spf=pass` via the custom MAIL FROM `bounce.alkebulanimages.com`, and
+    `dmarc=pass`. DNS has SPF on `bounce.` and `mail.` (`include:amazonses.com`) and on the
+    root (Google Workspace only, which is correct given the custom MAIL FROM).
+  - Follow-ups: DMARC policy is still `p=none` (monitoring only; move to `quarantine` once the
+    aggregate reports are clean), and SES click tracking rewrites links in order emails to
+    `awstrack.me` URLs — turn it off in the SES configuration set unless it is wanted.
 
 ## P1.5 - Growth Engine (queued from the July 3 holistic review)
 
@@ -182,7 +222,7 @@ Use this file for launch readiness, smoke tests, and near-term operational prior
 
 ## P2 - UX and Content Polish
 
-- [ ] Deploy and smoke-test the search repair (local implementation September 7, 2026): supported Map retrieval, full-catalog pagination, ready-state gating, five-minute background refresh with the previous snapshot retained, dollar prices, normalized author/title fields, unique cards, and canonical links. Validate warm/cold behavior, index build time/memory, and both `jochannan`/`jochanan` in production before checking this off.
+- [ ] Deploy and smoke-test the search repair (Dec 7: deployed; `jochannan` and `jochanan` both return the Ben-Jochannan titles in production in ~0.2 s warm. Cold start, index build time and memory are still unmeasured) (local implementation September 7, 2026): supported Map retrieval, full-catalog pagination, ready-state gating, five-minute background refresh with the previous snapshot retained, dollar prices, normalized author/title fields, unique cards, and canonical links. Validate warm/cold behavior, index build time/memory, and both `jochannan`/`jochanan` in production before checking this off.
 - [x] Implement real newsletter signup.
   - Footer form POSTs to `/api/newsletter`, which proxies to the listmonk instance with
     server-only credentials; 409 (already subscribed) treated as success. Working in production.
