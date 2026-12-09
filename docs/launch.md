@@ -24,17 +24,21 @@ Merged and deployed since the November round (PRs #17–#28):
   **catalog writes restricted to back-office users** (#24), **shop collection/category/tag
   pages** (#23), **Ingram enrichment** (#18, #22), **terms clause** (#19).
 
+Dependency cleanup (Dec 9), after trial-merging each Dependabot PR onto main:
+
+- [x] #12 `tsx` 4.23 — merged.
+- [x] #14 `@sanity/image-url` — closed; the package was not imported anywhere and is removed (#30).
+- [x] #15 `zod` 4 — closed; it breaks the build (`src/plugins/mcp/index.ts` type error). Revisit
+  when the Payload MCP plugin supports zod 4.
+- [x] `pnpm check:scripts` exits 0 again (#30). It had 7 type errors; two scripts
+  (`import-square-to-payload.ts`, `test-checkout-flow.ts`) were writing data the schema
+  rejects and were corrected, but neither has been run since.
+
 Open:
 
-- Dependabot PRs, trial-merged onto main Dec 8 (`pnpm test` passes on all five):
-  - #12 `tsx` 4.23 — clean, dev-only.
-  - #14 `@sanity/image-url` — the package is not imported anywhere; remove it instead.
-  - #13 `square` 46 — tests and types pass, but no test makes a real Square call. Needs a
-    live read (e.g. `scripts/square-integration.ts`) before merging.
-  - #15 `zod` 4 — **breaks the build** (`src/plugins/mcp/index.ts` type error). Do not merge.
-  - #11 `typescript` 6 — app type check passes; adds one error in `scripts/bulk-isbn-import.ts`.
-- `pnpm check:scripts` reports 7 type errors on main (import and checkout-test scripts), so the
-  "exit 0" note under P1 below is out of date.
+- #13 `square` 46 — tests and types pass, but no test makes a real Square call. Needs a live
+  read (e.g. `scripts/square-integration.ts`) before merging.
+- #11 `typescript` 6 — app type check passes; adds one error in `scripts/bulk-isbn-import.ts`.
 
 ## July 3, 2026 — P0 Revenue & SEO Fixes (deployed and verified against production)
 
