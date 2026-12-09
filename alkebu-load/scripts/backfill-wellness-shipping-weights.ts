@@ -139,7 +139,13 @@ async function main() {
             // out of `data` entirely -- only `variations` is sent, and that
             // array is the merged one (existing rows preserved, weight filled
             // only where it was unset), never a freshly rebuilt one.
-            await payload.update({ collection, id: doc.id, data: { variations: nextVariations } })
+            await payload.update({ collection, id: doc.id, data: {
+                // WeightableVariation is the structural shape the weight helper needs
+                // (nullable sku); the rows themselves came from this document.
+                // eslint-disable-next-line @typescript-eslint/no-explicit-any
+                variations: nextVariations as any,
+              },
+            })
           }
         }
       }

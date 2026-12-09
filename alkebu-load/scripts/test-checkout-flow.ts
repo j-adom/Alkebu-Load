@@ -118,7 +118,7 @@ async function testCheckoutFlow() {
         guestEmail: 'test@example.com',
         status: 'paid',
         items: [{
-          product: testBook.id,
+          product: { relationTo: 'books', value: testBook.id },
           productType: 'books',
           productTitle: testBook.title,
           quantity: 1,
@@ -167,11 +167,12 @@ async function testCheckoutFlow() {
       collection: 'cart-items',
       data: {
         cart: oldCart.id,
-        product: testBook.id,
+        product: { relationTo: 'books', value: testBook.id },
         productType: 'books',
         productTitle: testBook.title,
         quantity: 1,
         unitPrice: testBook.pricing?.retailPrice || 2500,
+        totalPrice: testBook.pricing?.retailPrice || 2500,
       },
     });
     

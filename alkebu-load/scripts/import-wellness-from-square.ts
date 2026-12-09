@@ -186,7 +186,10 @@ async function main() {
           }
         } else {
           const data = buildWellnessLifestyleDoc(lineKey, line, incomingVariations)
-          await payload.create({ collection: 'wellness-lifestyle', data })
+          // The builder types productType as a plain string (see the comment above on
+          // not importing GeneratedTypes); Payload validates the select value on write.
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
+          await payload.create({ collection: 'wellness-lifestyle', data: data as any })
           created++
         }
       } else {
@@ -212,7 +215,10 @@ async function main() {
           }
         } else {
           const data = buildOilsIncenseDoc(lineKey, line, incomingVariations)
-          await payload.create({ collection: 'oils-incense', data })
+          // The builder types productType as a plain string (see the comment above on
+          // not importing GeneratedTypes); Payload validates the select value on write.
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
+          await payload.create({ collection: 'oils-incense', data: data as any })
           created++
         }
       }
