@@ -41,20 +41,33 @@ const toLexical = (text?: string) => {
               version: 1,
             },
           ],
-          direction: 'ltr',
-          format: '',
+          direction: 'ltr' as const,
+          format: '' as const,
           indent: 0,
           type: 'paragraph',
           version: 1,
         },
       ],
-      direction: 'ltr',
-      format: '',
+      direction: 'ltr' as const,
+      format: '' as const,
       indent: 0,
       type: 'root',
       version: 1,
     },
   }
+}
+
+type EditionBinding = 'hardcover' | 'paperback' | 'mass-market' | 'ebook' | 'audiobook'
+
+/** Map a free-text Square variation name onto the Books edition binding options. */
+function toBinding(name: string | undefined): EditionBinding | undefined {
+  const text = (name || '').toLowerCase()
+  if (/hard\s?(cover|back)/.test(text)) return 'hardcover'
+  if (/mass[\s-]?market/.test(text)) return 'mass-market'
+  if (/paper\s?back|soft\s?cover/.test(text)) return 'paperback'
+  if (/e-?book/.test(text)) return 'ebook'
+  if (/audio/.test(text)) return 'audiobook'
+  return undefined
 }
 
 const toCents = (value?: number) =>
@@ -181,15 +194,23 @@ function buildBookData(group: SquareProductGroup) {
 
   const now = new Date().toISOString()
 
-  const editions = variations.map((variation) => {
+  // Books.editions requires `isbn` and takes `binding` from a fixed list. A Square
+  // variation with no UPC or SKU cannot become an edition, so it is left out.
+  const editions = variations.flatMap((variation) => {
+    const isbn = variation.upc || variation.sku
+    if (!isbn) {
+      console.warn(`  ⚠️  Skipping variation ${variation.squareVariationId}: no UPC or SKU to use as ISBN`)
+      return []
+    }
+
     const stockLevel = Math.max(
       0,
       Number(variation.inventory?.quantity ?? 0),
     )
 
     return {
-      binding: variation.variationName || base.variationName || 'Standard Edition',
-      isbn13: variation.upc || variation.sku || undefined,
+      binding: toBinding(variation.variationName || base.variationName),
+      isbn,
       squareVariationId: variation.squareVariationId,
       pricing: {
         retailPrice: toCents(variation.price || base.price),
@@ -201,6 +222,8 @@ function buildBookData(group: SquareProductGroup) {
       isAvailable: stockLevel > 0,
     }
   })
+
+  if (!editions.length) return null
 
   const totalStock = editions.reduce(
     (sum, edition) => sum + (edition.inventory?.stockLevel || 0),
@@ -215,7 +238,7 @@ function buildBookData(group: SquareProductGroup) {
     title: base.title || 'Square Product',
     description: toLexical(base.description),
     squareItemId: base.squareItemId,
-    importSource: 'square-webhook',
+    importSource: 'square-webhook' as const,
     importDate: now,
     lastUpdated: now,
     isActive: base.isActive ?? true,
@@ -229,7 +252,7 @@ function buildBookData(group: SquareProductGroup) {
       stockLevel: totalStock,
       lowStockThreshold: 5,
       allowBackorders: false,
-      location: 'main_store',
+      location: 'main_store' as const,
       isConsignment: false,
       dateAdded: now,
     },
