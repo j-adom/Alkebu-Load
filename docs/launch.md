@@ -133,15 +133,23 @@ Use this file for launch readiness, smoke tests, and near-term operational prior
   - Staff can move paid orders through processing, shipped, and delivered states.
   - Staff cannot access admin-only refund actions unless intended.
 
-- [ ] **Verify Square inventory sync**
-  - `ENABLE_JOB_AUTORUN=true` in production (confirmed Nov 3, 2026), so queued sync jobs do run.
-    The end-to-end check below has still not been recorded.
-  - Blocked on Square Developer Dashboard/log access plus a controlled test item change.
-  - Local webhook signature tests pass, but production sync still needs end-to-end confirmation.
-  - Change one test item in Square.
-  - Confirm webhook delivery succeeds in the Square Developer Dashboard.
-  - Confirm Payload logs show the signed catalog webhook was received and processed.
-  - Confirm Payload catalog/stock changes match the Square change.
+- [x] **Verify Square inventory sync** (Dec 9, 2026)
+  - Recorded complete. Recheck after Square SDK upgrades (#13), webhook route changes, or job
+    runner changes.
+  - Test item: one in-stock book, changed through the Square API and restored afterwards.
+  - **Stock:** Square count 11 → 12 at 06:56:37 UTC, storefront record 12 by 06:57:00; 12 → 11
+    at 07:05:01, storefront 11 by 07:06:00.
+  - **Catalog:** item edited at 15:35:15 UTC; `squareSyncState.lastRunAt` moved to 15:36:00.
+    The edit (POS abbreviation) is not a field Payload stores, so the book record was
+    correctly left untouched. A Square title or price change reaching an existing book was
+    **not** exercised.
+  - Not read: the Square Developer Dashboard delivery log (the API token lacks the webhook
+    scope) and the Coolify container log. The result is inferred from the data changing.
+  - `squareSyncState` is hidden from the admin UI; read it logged in at
+    `/api/globals/squareSyncState`.
+  - Follow-up, not a launch blocker: the Square Catalog Staging queue holds 771 rows, some
+    "Ready to Promote", and non-book items (essential oil, cough syrup, flag) are being staged
+    as books instead of skipped.
 
 ## P1 - Speed, Security, Reliability
 
