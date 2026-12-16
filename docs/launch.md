@@ -1,6 +1,6 @@
 # Launch and Operations Board
 
-**Updated:** December 8, 2026  
+**Updated:** December 16, 2026  
 **Storefront:** https://alkebulanimages.com  
 **Payload/Admin:** https://payload.alkebulanimages.com  
 **Health:** https://payload.alkebulanimages.com/api/health
@@ -34,11 +34,26 @@ Dependency cleanup (Dec 9), after trial-merging each Dependabot PR onto main:
   (`import-square-to-payload.ts`, `test-checkout-flow.ts`) were writing data the schema
   rejects and were corrected, but neither has been run since.
 
+Dependency updates (Dec 16), each trial-merged onto main first (install, type checks, lint,
+876 tests, production build) and merged one at a time:
+
+- [x] #33 `rate-limiter-flexible` 11.7 — limits and rejects identically under old and new versions.
+- [x] #34 `square` 46.1 (replaces #13) — stock sync retested live afterwards: Square 11 → 12 at
+  20:30:28 UTC, storefront 12 at 20:31:00; back to 11 at 20:31:59, storefront 11 at 20:33:00.
+  The catalog-edit path was not re-run on the new SDK.
+- [x] #32 Payload 3.96.0 / Next 16.5.1 — generated types identical before and after, so no
+  database patch was applied. For 21 minutes after the merge, health (`schema: ok`), search,
+  admin, a catalog read and the storefront all stayed OK; the owner confirmed the logged-in
+  admin and order dashboard load. A checkout has not been run on these versions.
+
 Open:
 
-- #13 `square` 46 — tests and types pass, but no test makes a real Square call. Needs a live
-  read (e.g. `scripts/square-integration.ts`) before merging.
 - #11 `typescript` 6 — app type check passes; adds one error in `scripts/bulk-isbn-import.ts`.
+- `src/app/lib/payments/squareAdapter.ts` calls `checkout.createPaymentLink`, which does not
+  exist in `square` 43 or 46 (the method is `checkout.paymentLinks.create`). Square hosted
+  checkout would fail there; Stripe is unaffected.
+- `src/app/utils/squareSync.ts` is imported nowhere and uses six method names the SDK no
+  longer has. Safe to delete.
 
 ## July 3, 2026 — P0 Revenue & SEO Fixes (deployed and verified against production)
 
