@@ -99,8 +99,8 @@ importers:
         specifier: ^5.7.0
         version: 5.7.0
       parse-full-name:
-        specifier: ^1.2.6
-        version: 1.2.6
+        specifier: ^1.2.7
+        version: 1.2.7
       payload:
         specifier: ^3.96.0
         version: 3.96.0(graphql@16.12.0)(typescript@5.7.3)
@@ -4504,8 +4504,8 @@ packages:
   parse-entities@4.0.2:
     resolution: {integrity: sha512-GG2AQYWoLgL877gQIKeRPGO1xF9+eG1ujIb5soS5gPvLQ1y2o8FL90w2QWNdf9I361Mpp7726c+lj3U0qK1uGw==}
 
-  parse-full-name@1.2.6:
-    resolution: {integrity: sha512-uIaENXJFmZfzulBndhHJayi7ZEifJ1bXKaWYmySa04EmMX7eIcsufiAgWTYiJqWRa/Sq7JWPGtCIXFAoUfF7gw==}
+  parse-full-name@1.2.7:
+    resolution: {integrity: sha512-vbQWooZZM4Xrts/qHTE00bhRTVPERmwZA8q0p6IUW1cB04GjTc1D0Xb7Qf3vZnFfC/t9tPshaY7V1fNGFa4jTQ==}
 
   parse-json@5.2.0:
     resolution: {integrity: sha512-ayCKvm/phCGxOkYRSCM82iDwct8/EonSEgCSxWxD7ve6jHggsFl4fZVQBPRNgQoKiuV/odhFrGzQXZwbifC8Rg==}
@@ -10690,7 +10690,7 @@ snapshots:
       is-decimal: 2.0.1
       is-hexadecimal: 2.0.1
 
-  parse-full-name@1.2.6: {}
+  parse-full-name@1.2.7: {}
 
   parse-json@5.2.0:
     dependencies:
