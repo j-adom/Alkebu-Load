@@ -55,7 +55,7 @@
     "node-fetch": "^3.3.2",
     "nodemailer": "^10.1.7",
     "papaparse": "^5.7.0",
-    "parse-full-name": "^1.2.6",
+    "parse-full-name": "^1.2.7",
     "payload": "^3.96.0",
     "rate-limiter-flexible": "^11.7.1",
     "react": "^19.2.9",
