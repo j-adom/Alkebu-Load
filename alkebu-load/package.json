@@ -80,7 +80,7 @@
     "@types/yauzl": "^3.4.0",
     "better-sqlite3": "^13.0.3",
     "csv-parse": "^6.1.0",
-    "dotenv": "^17.2.3",
+    "dotenv": "^18.0.10",
     "eslint": "^9.39.2",
     "eslint-config-next": "^16.5.1",
     "prettier": "^3.9.10",
